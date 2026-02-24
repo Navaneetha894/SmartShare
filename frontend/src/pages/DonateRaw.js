@@ -1,5 +1,4 @@
-// frontend/src/pages/DonateRaw.js
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../api';
 import rawBg from '../assets/raw-bg.jpg';
 
@@ -9,8 +8,22 @@ const DonateRaw = () => {
     quantityKg: '',
     city: '',
     state: '',
+    lat: '',
+    lng: ''
   });
+
   const [message, setMessage] = useState('');
+
+  // GET USER LOCATION
+  useEffect(() => {
+    navigator.geolocation.getCurrentPosition(pos => {
+      setForm(prev => ({
+        ...prev,
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude
+      }));
+    });
+  }, []);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -18,75 +31,50 @@ const DonateRaw = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage('');
+
     try {
       await api.post('/api/donations/raw', {
         ...form,
-        quantityKg: Number(form.quantityKg),
+        quantityKg: Number(form.quantityKg)
       });
-      setMessage('Raw item donation submitted successfully!');
-      setForm({ itemName: '', quantityKg: '', city: '', state: '' });
-    } catch (err) {
-      console.error(err);
-      setMessage('Something went wrong. Please try again.');
+
+      setMessage('Raw donation submitted with location!');
+
+      setForm({
+        itemName: '',
+        quantityKg: '',
+        city: '',
+        state: '',
+        lat: form.lat,
+        lng: form.lng
+      });
+
+    } catch {
+      setMessage('Something went wrong');
     }
   };
 
   return (
     <div className="form-page" style={{ backgroundImage: `url(${rawBg})` }}>
       <div className="overlay" />
+
       <div className="form-container">
         <h2>Donate Raw Items</h2>
+
         <form onSubmit={handleSubmit}>
-          <label>
-            Item Name:
-            <input
-              type="text"
-              name="itemName"
-              value={form.itemName}
-              onChange={handleChange}
-              placeholder="e.g., Rice"
-              required
-            />
-          </label>
 
-          <label>
-            Item Quantity (in kg):
-            <input
-              type="number"
-              name="quantityKg"
-              value={form.quantityKg}
-              onChange={handleChange}
-              min="1"
-              required
-            />
-          </label>
+          <input name="itemName" placeholder="Item name" value={form.itemName} onChange={handleChange} required />
 
-          <label>
-            City:
-            <input
-              type="text"
-              name="city"
-              value={form.city}
-              onChange={handleChange}
-              required
-            />
-          </label>
+          <input name="quantityKg" type="number" placeholder="Quantity (kg)" value={form.quantityKg} onChange={handleChange} required />
 
-          <label>
-            State:
-            <input
-              type="text"
-              name="state"
-              value={form.state}
-              onChange={handleChange}
-              required
-            />
-          </label>
+          <input name="city" placeholder="City" value={form.city} onChange={handleChange} required />
 
-          <button type="submit">Donate</button>
+          <input name="state" placeholder="State" value={form.state} onChange={handleChange} required />
+
+          <button>Donate</button>
         </form>
-        {message && <p className="message">{message}</p>}
+
+        {message && <p>{message}</p>}
       </div>
     </div>
   );

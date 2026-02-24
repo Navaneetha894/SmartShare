@@ -1,5 +1,4 @@
-// frontend/src/pages/DonateCooked.js
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../api';
 import cookedBg from '../assets/cooked-bg.jpg';
 
@@ -9,8 +8,22 @@ const DonateCooked = () => {
     peopleCount: '',
     city: '',
     state: '',
+    lat: '',
+    lng: ''
   });
+
   const [message, setMessage] = useState('');
+
+  // GET USER LOCATION
+  useEffect(() => {
+    navigator.geolocation.getCurrentPosition(pos => {
+      setForm(prev => ({
+        ...prev,
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude
+      }));
+    });
+  }, []);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -18,78 +31,50 @@ const DonateCooked = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage('');
+
     try {
       await api.post('/api/donations/cooked', {
         ...form,
-        peopleCount: Number(form.peopleCount),
+        peopleCount: Number(form.peopleCount)
       });
-      setMessage('Donation submitted! We will connect it to nearby NGOs.');
-      setForm({ mealType: '', peopleCount: '', city: '', state: '' });
-    } catch (err) {
-      console.error(err);
-      setMessage('Something went wrong. Please try again.');
+
+      setMessage('Donation submitted with location!');
+
+      setForm({
+        mealType: '',
+        peopleCount: '',
+        city: '',
+        state: '',
+        lat: form.lat,
+        lng: form.lng
+      });
+
+    } catch {
+      setMessage('Something went wrong');
     }
   };
 
   return (
-    <div
-      className="form-page"
-      style={{ backgroundImage: `url(${cookedBg})` }}
-    >
+    <div className="form-page" style={{ backgroundImage: `url(${cookedBg})` }}>
       <div className="overlay" />
+
       <div className="form-container">
         <h2>Donate Cooked Food</h2>
+
         <form onSubmit={handleSubmit}>
-          <label>
-            Type of Meal:
-            <input
-              type="text"
-              name="mealType"
-              value={form.mealType}
-              onChange={handleChange}
-              placeholder="e.g., Veg Biryani"
-              required
-            />
-          </label>
 
-          <label>
-            No. of People it can serve:
-            <input
-              type="number"
-              name="peopleCount"
-              value={form.peopleCount}
-              onChange={handleChange}
-              min="1"
-              required
-            />
-          </label>
+          <input name="mealType" placeholder="Meal type" value={form.mealType} onChange={handleChange} required />
 
-          <label>
-            City:
-            <input
-              type="text"
-              name="city"
-              value={form.city}
-              onChange={handleChange}
-              required
-            />
-          </label>
+          <input name="peopleCount" type="number" placeholder="People count" value={form.peopleCount} onChange={handleChange} required />
 
-          <label>
-            State:
-            <input
-              type="text"
-              name="state"
-              value={form.state}
-              onChange={handleChange}
-              required
-            />
-          </label>
+          <input name="city" placeholder="City" value={form.city} onChange={handleChange} required />
 
-          <button type="submit">Donate</button>
+          <input name="state" placeholder="State" value={form.state} onChange={handleChange} required />
+
+          <button>Donate</button>
         </form>
-        {message && <p className="message">{message}</p>}
+
+        {message && <p>{message}</p>}
       </div>
     </div>
   );

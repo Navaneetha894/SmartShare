@@ -1,25 +1,39 @@
 const mongoose = require('mongoose');
 
 const donationSchema = new mongoose.Schema(
-  {
-    type: { type: String, enum: ['cooked', 'raw'], required: true },
-    city: { type: String, required: true },
-    state: { type: String, required: true },
+ {
+  type:{type:String,enum:['cooked','raw'],required:true},
 
-    mealType: { type: String },
-    peopleCount: { type: Number },
+  city:String,
+  state:String,
 
-    itemName: { type: String },
-    quantityKg: { type: Number },
+  lat:Number,
+  lng:Number,
 
-    status: {
-      type: String,
-      enum: ['pending', 'accepted'],
-      default: 'pending',
-    },
-    acceptedBy: { type: String },
+  mealType:String,
+  peopleCount:Number,
+
+  itemName:String,
+  quantityKg:Number,
+
+  status:{
+   type:String,
+   enum:['pending','accepted'],
+   default:'pending'
   },
-  { timestamps: true }
+
+  donorId:{
+   type:mongoose.Schema.Types.ObjectId,
+   ref:"User"
+  },
+
+  acceptedBy:{
+   type:mongoose.Schema.Types.ObjectId,
+   ref:"User"
+  }
+
+ },
+ {timestamps:true}
 );
 
-module.exports = mongoose.model('Donation', donationSchema);
+module.exports = mongoose.model("Donation", donationSchema);
